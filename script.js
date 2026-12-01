@@ -24,6 +24,22 @@
 
   var root = document.documentElement;
 
+  // With scroll-behavior: smooth, a link like referrals.html#referral-form
+  // can stop short (or not move) while the page is still loading. Jump again
+  // once loading is done, unless the visitor has already started scrolling.
+  if (location.hash) {
+    var userMoved = false;
+    var markMoved = function () { userMoved = true; };
+    ["wheel", "touchstart", "keydown"].forEach(function (ev) {
+      window.addEventListener(ev, markMoved, { once: true, passive: true });
+    });
+    window.addEventListener("load", function () {
+      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!target || userMoved) return;
+      requestAnimationFrame(function () { target.scrollIntoView(); });
+    });
+  }
+
   var HIDDEN_SELECTOR =
     '[data-animate="fade-up"], [data-animate="hero-media"], ' +
     '[data-animate="image-reveal"], [data-animate="stagger"] > *, ' +
